@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Ultimate Visual Poll</title>
+
+<!-- Шрифты премиум‑уровня -->
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+
+/* Общие настройки */
+body {
+    margin: 0;
+    padding: 0;
+    background: #0f1218;
+    color: #fff;
+    font-family: 'Inter', sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    overflow: hidden;
+}
+
+/* Контейнер */
+.container {
+    width: 90%;
+    max-width: 780px;
+    background: rgba(22, 25, 31, 0.85);
+    border-radius: 28px;
+    padding: 48px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.65);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255,255,255,0.05);
+    text-align: center;
+    animation: fadeIn 1.3s ease-out;
+}
+
+/* Анимация появления */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-40px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Вопрос */
+.question {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 32px;
+    font-weight: 700;
+    margin-bottom: 42px;
+    line-height: 1.25;
+    text-shadow: 0 0 12px rgba(0, 160, 255, 0.7);
+}
+
+/* Варианты */
+.option {
+    margin-bottom: 30px;
+    cursor: pointer;
+    padding: 18px;
+    border-radius: 18px;
+    background: linear-gradient(135deg, #171a21, #20232a);
+    border: 1px solid rgba(255,255,255,0.1);
+    transition: transform 0.3s, box-shadow 0.4s;
+}
+
+/* Hover и актив */
+.option:hover {
+    transform: scale(1.025);
+    box-shadow: 0 0 25px rgba(0,160,255,0.4), 0 0 40px rgba(0,160,255,0.25);
+}
+
+.option.selected {
+    border: 2px solid #00a0ff;
+    background: linear-gradient(135deg, #13171f, #1c2331);
+    box-shadow: 0 0 35px rgba(0,160,255,0.7), 0 0 50px rgba(0,160,255,0.4);
+}
+
+/* Строка прогресса */
+.row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 18px;
+    font-weight: 500;
+    margin-bottom: 12px;
+}
+
+.bar {
+    height: 18px;
+    background: rgba(255,255,255,0.07);
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.fill {
+    width: 0%;
+    height: 100%;
+    background: linear-gradient(90deg, #00a0ff, #48e5c2);
+    border-radius: 12px;
+    transition: width 1.2s ease;
+}
+
+/* Итог */
+.total {
+    margin-top: 38px;
+    font-size: 20px;
+    font-weight: 500;
+    color: #87cefa;
+}
+
+/* Нежная анимация свечения для заполненных полос */
+.fill.animate {
+    animation: pulseGlow 1.4s ease-in-out infinite alternate;
+}
+
+@keyframes pulseGlow {
+    from { box-shadow: 0 0 18px rgba(0,160,255,0.6); }
+    to { box-shadow: 0 0 38px rgba(72,229,194,0.9); }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="question">
+        Ну чё в итоге, Урминцы, выдвигаем Мухаммада? Он из этого урма сделает Нью‑Йорк.
+    </div>
+
+    <div class="option" onclick="vote(1,this)">
+        <div class="row"><span>Да, газ.</span><span id="p1">0%</span></div>
+        <div class="bar"><div id="b1" class="fill"></div></div>
+    </div>
+
+    <div class="option" onclick="vote(2,this)">
+        <div class="row"><span>Может Башира лучше?</span><span id="p2">0%</span></div>
+        <div class="bar"><div id="b2" class="fill"></div></div>
+    </div>
+
+    <div class="option" onclick="vote(3,this)">
+        <div class="row"><span>Давайте да Шейх‑Мухаммада уже выдвинем.</span><span id="p3">0%</span></div>
+        <div class="bar"><div id="b3" class="fill"></div></div>
+    </div>
+
+    <div class="total">Проголосовало: <span id="total">0</span></div>
+
+</div>
+
+<script>
+// Локальное голосование
+let votes = JSON.parse(localStorage.getItem("votes")) || [0,0,0];
+
+function update(){
+    let total = votes.reduce((a,b)=>a+b,0);
+    document.getElementById("total").innerText = total;
+
+    let percents = votes.map(v => total ? Math.round(v/total*100) : 0);
+
+    for(let i=1;i<=3;i++){
+        document.getElementById("p"+i).innerText = percents[i-1] + "%";
+        let bar = document.getElementById("b"+i);
+        bar.style.width = percents[i-1] + "%";
+
+        // эффект свечения для заполненных полос
+        if(percents[i-1] > 0){
+            bar.classList.add("animate");
+        }
+    }
+}
+
+function vote(i,el){
+    votes[i-1]++;
+    localStorage.setItem("votes", JSON.stringify(votes));
+    update();
+
+    // визуальный эффект выбора
+    el.classList.add("selected");
+    setTimeout(()=> el.classList.remove("selected"), 1200);
+}
+
+update();
+</script>
+
+</body>
+</html>
